@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>涂色部分是整个图形的几分之几 · 动手拼一拼</title>
+<style>
+:root{
+  --card:#ffffff;
+  --ink:#16233a;
+  --ink2:#5b6b7f;
+  --ink3:#8a99ab;
+  --line:#dde5ee;
+  --teal:#0d7f8c;
+  --amber:#f5b35c;
+  --amber-d:#a9651d;
+  --ok:#15803d;
+  --bad:#c0392b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:linear-gradient(180deg,#f7fafd 0%,#e9f0f7 100%);
+  min-height:100vh;color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
+header h1{font-size:21px;margin:0 0 8px;letter-spacing:.4px}
+header p{margin:0;color:var(--ink2);font-size:13.5px;line-height:1.75}
+header p b{color:var(--teal)}
+.tabs{display:flex;gap:9px;margin:18px 0 14px;flex-wrap:wrap}
+.tab{
+  border:1px solid var(--line);background:#fff;color:var(--ink2);
+  padding:9px 16px;border-radius:999px;font-size:14px;cursor:pointer;
+  transition:.18s;font-family:inherit;
+}
+.tab:hover{border-color:#b9cfdd}
+.tab.on{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(13,127,140,.25)}
+.panel{display:none;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+.panel.on{display:grid}
+.panel>*{min-width:0}
+@media (max-width:900px){
+  .panel.on{grid-template-columns:minmax(0,1fr)}
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:0 6px 20px rgba(22,35,58,.05);min-width:0}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--ink2);font-weight:600;letter-spacing:.3px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 6px 20px rgba(22,35,58,.05)}
+svg.stage-svg{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+.hint{margin:2px 4px 0;font-size:12.5px;color:var(--ink3);line-height:1.7}
+.hint b{color:var(--teal)}
+.hint.live{margin-top:6px;color:var(--teal);min-height:0}
+.hint.live:empty{display:none}
+.hint.live b{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{
+  font-family:inherit;font-size:13.5px;padding:8px 14px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink2);transition:.16s;
+}
+.btn:hover{border-color:#b9cfdd;color:var(--ink)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:#0a6b76}
+.btn.small{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.seg{display:inline-flex;background:#f1f5f9;border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap;max-width:100%}
+.seg button{
+  font-family:inherit;font-size:12.5px;border:0;background:transparent;color:var(--ink2);
+  padding:6px 11px;border-radius:9px;cursor:pointer;transition:.15s;
+}
+.seg button.on{background:#fff;color:var(--teal);box-shadow:0 1px 4px rgba(22,35,58,.12);font-weight:600}
+.list{margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.95;color:var(--ink2)}
+.list li{display:flex;gap:8px;align-items:baseline}
+.list li i{font-style:normal;color:var(--ink3);font-size:12px;min-width:42px}
+.list b{color:var(--ink)}
+.frac-inline{font-family:Georgia,"Times New Roman",serif}
+.note{font-size:13px;line-height:1.85;color:var(--ink2);background:#f6f9fc;border:1px dashed #d7e2ec;border-radius:12px;padding:10px 12px}
+.note b{color:var(--teal)}
+.note .frac-inline{color:#b45309;font-weight:700}
+.ans{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px}
+.fracbox{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.fracbox input{
+  width:58px;height:34px;text-align:center;font-size:17px;font-weight:600;
+  border:1.6px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;outline:none;appearance:textfield;
+}
+.fracbox input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,127,140,.12)}
+.fracbox input::-webkit-outer-spin-button,.fracbox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.fracbox .bar{width:58px;border-top:2px solid #93a5b8;border-radius:2px}
+.fb{font-size:13px;line-height:1.7;min-height:22px;margin-top:8px;padding:7px 10px;border-radius:10px}
+.fb:empty{display:none}
+.fb.ok{background:#ecfdf3;color:var(--ok);border:1px solid #bbf0cf}
+.fb.bad{background:#fef2f2;color:var(--bad);border:1px solid #fbd5d5}
+.fb.warn{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.divider{height:1px;background:var(--line);margin:13px 0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink3);align-items:center;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.sw.a{background:var(--amber);border:1.5px solid var(--amber-d)}
+.sw.w{background:#fff;border:1.5px solid #c9d5e1}
+footer{margin-top:26px;font-size:12px;color:var(--ink3);line-height:1.9}
+kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;font-size:11px;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>涂色部分是整个图形的几分之几？</h1>
+  <p>拖动橙色色块、轻轻点一下让它转一格 —— 把小块<b>拼起来、凑整齐</b>，再数一数它占几份。</p>
+</header>
+
+<div class="tabs">
+  <button class="tab on" data-p="p1">题① 同心圆</button>
+  <button class="tab" data-p="p2">题② 方格图</button>
+  <button class="tab" data-p="p3">题③ 圆内正方形</button>
+</div>
+
+<!-- ================= 题 1 ================= -->
+<section class="panel on" id="p1">
+  <div>
+    <div class="stage"><svg class="stage-svg" id="svg1" viewBox="0 0 360 360"></svg></div>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <div class="legend">
+        <span><i class="sw a"></i>涂色部分（可以拖动）</span>
+        <span><i class="sw w"></i>空白部分</span>
+      </div>
+      <div class="row">
+        <button class="btn small" id="f1-reset">复位</button>
+        <button class="btn small" id="f1-shuffle">打乱重拼</button>
+      </div>
+    </div>
+    <p class="hint">按住橙色扇形拖动，它会绕着圆心滑动；<b>轻轻点一下</b>，它自己转一格。</p>
+    <p class="hint live" id="f1-live"></p>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h3>怎么数？先分层看</h3>
+      <div class="row" style="margin-bottom:10px">
+        <div class="seg" id="f1-filter">
+          <button class="on" data-l="all">全部</button>
+          <button data-l="0">只看内圆</button>
+          <button data-l="1">只看中环</button>
+          <button data-l="2">只看外环</button>
+        </div>
+      </div>
+      <ul class="list">
+        <li><i>内圆</i><span>平均 6 份，涂色 <b>2</b> 份 → <span class="frac-inline">2/6</span> = <span class="frac-inline">1/3</span></span></li>
+        <li><i>中环</i><span>平均 6 份，涂色 <b>2</b> 份 → <span class="frac-inline">2/6</span> = <span class="frac-inline">1/3</span></span></li>
+        <li><i>外环</i><span>平均 6 份，涂色 <b>2</b> 份 → <span class="frac-inline">2/6</span> = <span class="frac-inline">1/3</span></span></li>
+      </ul>
+      <div class="divider"></div>
+      <div class="note">每一层里，涂色部分都正好是这一层的 <b>1/3</b>。三层都是 1/3，合起来自然就是整个图形的 <b>1/3</b>。<br>（转来转去，2 份还是 2 份，位置变了、份数没变。）</div>
+    </div>
+
+    <div class="card">
+      <h3>填一填</h3>
+      <div class="ans">
+        <span>涂色部分是整个图形的</span>
+        <span class="fracbox">
+          <input id="n1" type="number" min="1" max="99" inputmode="numeric" aria-label="分子">
+          <span class="bar"></span>
+          <input id="d1" type="number" min="1" max="99" inputmode="numeric" aria-label="分母">
+        </span>
+        <button class="btn primary" data-check="1">检查</button>
+        <button class="btn" data-reveal="1">看答案</button>
+      </div>
+      <div class="fb" id="fb1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 题 2 ================= -->
+<section class="panel" id="p2">
+  <div>
+    <div class="stage"><svg class="stage-svg" id="svg2" viewBox="46 46 268 268"></svg></div>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <div class="legend">
+        <span><i class="sw a"></i>涂色部分（可以拖动）</span>
+        <span><i class="sw w"></i>空白部分</span>
+      </div>
+      <div class="row">
+        <button class="btn small" id="f2-reset">复位</button>
+        <button class="btn small" id="f2-18">平均分成 18 份</button>
+      </div>
+    </div>
+    <p class="hint" id="f2-live">把两个"半格"拖到同一个方格里，看能不能正好拼成 1 整格；<b>点一下</b>色块可以把它翻过来。</p>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h3>方法一：先拼成整格</h3>
+      <div class="note">两个半格合起来 = <b>1 整格</b>，再加上原来的 1 整格，一共 <b>2 整格</b>。<br>整个大正方形平均分成 9 格，所以涂色部分是 <span class="frac-inline">2/9</span>。</div>
+      <div class="divider"></div>
+      <h3>方法二：平均分成 18 份</h3>
+      <div class="note">每个小方格再沿对角线分成 2 份，整个大正方形就平均分成了 <b>18</b> 份。<br>两个半格占 <b>2</b> 份，1 整格占 <b>2</b> 份，一共涂了 <b>4</b> 份 → <span class="frac-inline">4/18</span> = <span class="frac-inline">2/9</span>。</div>
+      <p class="hint" style="margin-top:10px">点上面的「平均分成 18 份」按钮，方格上会出现分好的小三角形。</p>
+    </div>
+
+    <div class="card">
+      <h3>填一填</h3>
+      <div class="ans">
+        <span>涂色部分是整个图形的</span>
+        <span class="fracbox">
+          <input id="n2" type="number" min="1" max="99" inputmode="numeric" aria-label="分子">
+          <span class="bar"></span>
+          <input id="d2" type="number" min="1" max="99" inputmode="numeric" aria-label="分母">
+        </span>
+        <button class="btn primary" data-check="2">检查</button>
+        <button class="btn" data-reveal="2">看答案</button>
+      </div>
+      <div class="fb" id="fb2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 题 3 ================= -->
+<section class="panel" id="p3">
+  <div>
+    <div class="stage"><svg class="stage-svg" id="svg3" viewBox="0 0 360 360"></svg></div>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <div class="legend">
+        <span><i class="sw a"></i>涂色部分（可以拖动）</span>
+        <span><i class="sw w"></i>空白部分</span>
+      </div>
+      <div class="row">
+        <button class="btn small" id="f3-reset">复位</button>
+        <button class="btn small" id="f3-shuffle">打乱重拼</button>
+      </div>
+    </div>
+    <p class="hint">圆里的色块可以绕着圆心转；转过去你会发现，它<b>能和另一个位置的图形正好重合</b>（一样大）。</p>
+    <p class="hint live" id="f3-live"></p>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h3>怎么数？把涂色的小块分成两类</h3>
+      <div class="row" style="margin-bottom:10px">
+        <div class="seg" id="f3-filter">
+          <button class="on" data-k="all">全部</button>
+          <button data-k="tri">只看三角形</button>
+          <button data-k="seg">只看弓形</button>
+        </div>
+      </div>
+      <ul class="list">
+        <li><i>三角形</i><span>正方形里面，同样大的三角形有 <b>8</b> 个，涂色 <b>3</b> 个 → <span class="frac-inline">3/8</span></span></li>
+        <li><i>弓形</i><span>正方形外面，同样大的弓形有 <b>8</b> 个，涂色 <b>3</b> 个 → <span class="frac-inline">3/8</span></span></li>
+      </ul>
+      <div class="divider"></div>
+      <div class="note">两类都是"8 份里的 3 份"，也就是各自那部分的 <b>3/8</b>。两部分都是 3/8，合起来仍然是整个图形的 <b>3/8</b>。</div>
+    </div>
+
+    <div class="card">
+      <h3>填一填</h3>
+      <div class="ans">
+        <span>涂色部分是整个图形的</span>
+        <span class="fracbox">
+          <input id="n3" type="number" min="1" max="99" inputmode="numeric" aria-label="分子">
+          <span class="bar"></span>
+          <input id="d3" type="number" min="1" max="99" inputmode="numeric" aria-label="分母">
+        </span>
+        <button class="btn primary" data-check="3">检查</button>
+        <button class="btn" data-reveal="3">看答案</button>
+      </div>
+      <div class="fb" id="fb3"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  提示：按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 可以切换三题。用鼠标、手指（触屏）都能拖。
+</footer>
+</div>
+
+<script>
+/* =========================================================
+   公共工具
+   ========================================================= */
+const NS = 'http://www.w3.org/2000/svg';
+const D2R = Math.PI / 180;
+const mk = (t, a) => { const e = document.createElementNS(NS, t); if (a) for (const k in a) e.setAttribute(k, a[k]); return e; };
+const fx = n => Math.round(n * 100) / 100;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+function pt(cx, cy, r, deg) { const a = deg * D2R; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
+
+function toUser(svg, ev) {
+  const m = svg.getScreenCTM().inverse();
+  const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m);
+  return { x: p.x, y: p.y };
+}
+function angAt(svg, ev, cx, cy) {
+  const q = toUser(svg, ev);
+  return (Math.atan2(cy - q.y, q.x - cx) / D2R + 360) % 360;
+}
+function angDiff(a, b) { let d = ((a - b) % 360 + 540) % 360 - 180; return d; }
+
+function tween(from, to, dur, cb, done) {
+  const t0 = performance.now();
+  function step(t) {
+    const p = Math.min(1, (t - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    cb(from + (to - from) * e);
+    if (p < 1) requestAnimationFrame(step);
+    else if (done) done();
+  }
+  requestAnimationFrame(step);
+}
+
+/* 元件外观 */
+function stylePiece(el) {
+  el.setAttribute('class', 'piece');
+  el.setAttribute('fill', '#f5b35c');
+  el.setAttribute('stroke', '#a9651d');
+  el.setAttribute('stroke-width', '1.5');
+  el.setAttribute('stroke-linejoin', 'round');
+  el.style.filter = 'drop-shadow(0 1.5px 2.5px rgba(120,70,10,.22))';
+  el.style.cursor = 'grab';
+  el.style.touchAction = 'none';
+  el.style.transition = 'opacity .22s';
+}
+function dim(el, on) {
+  el.style.opacity = on ? '1' : '.14';
+  el.style.pointerEvents = on ? 'auto' : 'none';
+}
+
+/* =========================================================
+   题①  同心圆：6 等份 × 3 层，每层涂 2 份
+   ========================================================= */
+const FIG1 = (function () {
+  const C = { cx: 180, cy: 180, R: [48, 96, 144], N: 6, STEP: 60 };
+  const HOME = { 0: [1, 4], 1: [2, 5], 2: [0, 3] };
+  const NAME = { 0: '内圆', 1: '中环', 2: '外环' };
+  let svg, pieces = [], filterLayer = 'all';
+
+  /* 扇形 / 环形扇区的路径 */
+  function sector(r0, r1, a1, a2) {
+    const [x1, y1] = pt(C.cx, C.cy, r1, a1), [x2, y2] = pt(C.cx, C.cy, r1, a2);
+    if (r0 === 0) {
+      return `M${C.cx},${C.cy} L${fx(x1)},${fx(y1)} A${r1},${r1} 0 0 0 ${fx(x2)},${fx(y2)} Z`;
+    }
+    const [x3, y3] = pt(C.cx, C.cy, r0, a2), [x4, y4] = pt(C.cx, C.cy, r0, a1);
+    return `M${fx(x1)},${fx(y1)} L${fx(x4)},${fx(y4)} A${r0},${r0} 0 0 0 ${fx(x3)},${fx(y3)} ` +
+           `L${fx(x2)},${fx(y2)} A${r1},${r1} 0 0 1 ${fx(x1)},${fx(y1)} Z`;
+  }
+
+  function applyT(p) {
+    p.el.setAttribute('transform', `rotate(${fx(p.rot)} ${C.cx} ${C.cy})`);
+  }
+  const slotOf = p => ((p.home + Math.round(-p.rot / C.STEP)) % C.N + C.N) % C.N;
+
+  function build() {
+    svg = document.getElementById('svg1');
+    svg.innerHTML = '';
+
+    /* 底色 18 块 */
+    const g = mk('g');
+    for (let L = 0; L < 3; L++)
+      for (let i = 0; i < C.N; i++)
+        g.appendChild(mk('path', { d: sector(L ? C.R[L - 1] : 0, C.R[L], i * 60, i * 60 + 60), fill: '#ffffff' }));
+
+    /* 半径虚线（水平那条画实线，当作"直径"） */
+    for (let i = 0; i < C.N; i++) {
+      if (i === 0 || i === 3) continue;
+      const [x, y] = pt(C.cx, C.cy, C.R[2], i * 60);
+      g.appendChild(mk('line', { x1: C.cx, y1: C.cy, x2: fx(x), y2: fx(y), stroke: '#c8d5e1', 'stroke-width': 1.1, 'stroke-dasharray': '4 4' }));
+    }
+    g.appendChild(mk('line', { x1: C.cx - C.R[2], y1: C.cy, x2: C.cx + C.R[2], y2: C.cy, stroke: '#a7b8c8', 'stroke-width': 1.4 }));
+    /* 三个同心圆 */
+    g.appendChild(mk('circle', { cx: C.cx, cy: C.cy, r: C.R[2], fill: 'none', stroke: '#5b6b7f', 'stroke-width': 2 }));
+    [C.R[0], C.R[1]].forEach(r =>
+      g.appendChild(mk('circle', { cx: C.cx, cy: C.cy, r, fill: 'none', stroke: '#a7b8c8', 'stroke-width': 1.2, 'stroke-dasharray': '5 5' })));
+    svg.appendChild(g);
+
+    /* 色块 */
+    const gp = mk('g');
+    svg.appendChild(gp);
+    pieces = [];
+    for (let L = 0; L < 3; L++) {
+      HOME[L].forEach(slot => {
+        const p = { layer: L, home: slot, rot: 0, locked: false };
+        const el = mk('path', { d: sector(L ? C.R[L - 1] : 0, C.R[L], slot * 60, slot * 60 + 60) });
+        stylePiece(el);
+        p.el = el;
+        gp.appendChild(el);
+        pieces.push(p);
+        attach(p);
+      });
+    }
+    applyFilter();
+  }
+
+  function attach(p) {
+    const el = p.el;
+    el.addEventListener('pointerdown', ev => {
+      if (p.locked) return;
+      ev.preventDefault();
+      try { el.setPointerCapture(ev.pointerId); } catch (e) { }
+      el.style.cursor = 'grabbing';
+      el.style.filter = 'drop-shadow(0 6px 10px rgba(120,70,10,.45))';
+      const a0 = angAt(svg, ev, C.cx, C.cy), r0 = p.rot;
+      const sx = ev.clientX, sy = ev.clientY;
+      let moved = false;
+
+      const mv = e => {
+        if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 5) moved = true;
+        let d = angAt(svg, e, C.cx, C.cy) - a0;
+        if (d > 180) d -= 360; if (d < -180) d += 360;
+        p.rot = r0 - d;                       /* 顺时针为正 */
+        applyT(p);
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', mv);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        el.style.cursor = 'grab';
+        el.style.filter = 'drop-shadow(0 2px 3px rgba(120,70,10,.28))';
+        settle(p, moved ? 0 : C.STEP);
+      };
+      el.addEventListener('pointermove', mv);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
+  }
+
+  /* 吸附到最近的空格 */
+  function settle(p, extra) {
+    const want = p.rot + extra;
+    let k = Math.round(-want / C.STEP);
+    const used = pieces.filter(o => o !== p && o.layer === p.layer).map(slotOf);
+    let kk = null;
+    for (const off of [0, 1, -1, 2, -2, 3]) {
+      const s = ((p.home + k + off) % C.N + C.N) % C.N;
+      if (used.indexOf(s) < 0) { kk = k + off; break; }
+    }
+    if (kk === null) kk = k;
+    tween(p.rot, -kk * C.STEP, 200, v => { p.rot = v; applyT(p); }, status);
+  }
+
+  /* 状态提示：同一层的两块连起来了吗 */
+  function status() {
+    const out = [];
+    let done = 0;
+    for (let L = 0; L < 3; L++) {
+      const a = pieces.filter(p => p.layer === L).map(slotOf).sort((x, y) => x - y);
+      const adj = (Math.abs(a[0] - a[1]) === 1) || (Math.abs(a[0] - a[1]) === C.N - 1);
+      if (adj) done++;
+      out.push(adj
+        ? `<b>${NAME[L]}</b> ✓ 2 份连成一片 = 1/3`
+        : `<b>${NAME[L]}</b> 2 份分开着`);
+    }
+    const el = document.getElementById('f1-live');
+    if (!el) return;
+    el.innerHTML = done === 3
+      ? '✓ 三层都连成一片了！每一层都是这一层的 1/3，所以整个图形也是 <b>1/3</b>。'
+      : out.join('　·　');
+  }
+
+  function applyFilter() {
+    pieces.forEach(p => dim(p.el, filterLayer === 'all' || +filterLayer === p.layer));
+    pieces.forEach(p => p.locked = !(filterLayer === 'all' || +filterLayer === p.layer));
+  }
+
+  function reset() {
+    pieces.forEach(p => {
+      p.rot = 0;
+      p.el.setAttribute('transform', `rotate(0 ${C.cx} ${C.cy})`);
+    });
+    filterLayer = 'all';
+    document.querySelectorAll('#f1-filter button').forEach(b => b.classList.toggle('on', b.dataset.l === 'all'));
+    applyFilter();
+    status();
+  }
+
+  function shuffle() {
+    for (let L = 0; L < 3; L++) {
+      const ps = pieces.filter(p => p.layer === L);
+      const slots = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5).slice(0, 2);
+      ps.forEach((p, i) => {
+        const k = ((slots[i] - p.home) % C.N + C.N) % C.N;
+        const to = -k * C.STEP;
+        tween(p.rot, to, 320, v => { p.rot = v; applyT(p); });
+      });
+    }
+    setTimeout(status, 360);
+  }
+
+  return {
+    init() {
+      build();
+      status();
+      document.getElementById('f1-reset').onclick = reset;
+      document.getElementById('f1-shuffle').onclick = shuffle;
+      document.querySelectorAll('#f1-filter button').forEach(b => {
+        b.onclick = () => {
+          filterLayer = b.dataset.l;
+          document.querySelectorAll('#f1-filter button').forEach(x => x.classList.toggle('on', x === b));
+          applyFilter();
+        };
+      });
+    }
+  };
+})();
+
+/* =========================================================
+   题②  3×3 方格：涂 2 个半格 + 1 整格 = 2 格 → 2/9
+   ========================================================= */
+const FIG2 = (function () {
+  const X0 = 72, Y0 = 72, CELL = 72, HALF = 36;
+  const cx = i => X0 + CELL * (i % 3) + CELL / 2;
+  const cy = i => Y0 + CELL * Math.floor(i / 3) + CELL / 2;
+
+  let svg, pieces = [], show18 = false, g18, gGlow;
+
+  function localPath(type) {
+    if (type === 'tri') return `M${-HALF},${HALF} L${HALF},${HALF} L${HALF},${-HALF} Z`;
+    return `M${-HALF},${-HALF} L${HALF},${-HALF} L${HALF},${HALF} L${-HALF},${HALF} Z`;
+  }
+  function applyT(p) {
+    p.el.setAttribute('transform', `translate(${fx(p.tx)} ${fx(p.ty)}) rotate(${fx(p.rot)} 0 0)`);
+  }
+  function moveTo(p, tx, ty, rot, dur) {
+    const t0 = { tx: p.tx, ty: p.ty, rot: p.rot };
+    const t1 = { tx, ty, rot };
+    if (!dur) { p.tx = tx; p.ty = ty; p.rot = rot; applyT(p); return; }
+    tween(0, 1, dur, v => {
+      p.tx = t0.tx + (t1.tx - t0.tx) * v;
+      p.ty = t0.ty + (t1.ty - t0.ty) * v;
+      p.rot = t0.rot + (t1.rot - t0.rot) * v;
+      applyT(p);
+    }, refresh);
+  }
+  const occ = (cell, except) => {
+    const t = pieces.filter(q => q !== except && q.type === 'tri' && q.cell === cell);
+    const s = pieces.filter(q => q !== except && q.type === 'sq' && q.cell === cell);
+    return { tris: t, sq: s[0] || null };
+  };
+
+  function build() {
+    svg = document.getElementById('svg2');
+    svg.innerHTML = '';
+
+    const g = mk('g');
+    g.appendChild(mk('rect', { x: X0, y: Y0, width: CELL * 3, height: CELL * 3, fill: '#ffffff' }));
+    /* 内部虚线 */
+    for (let i = 1; i < 3; i++) {
+      g.appendChild(mk('line', { x1: X0 + CELL * i, y1: Y0, x2: X0 + CELL * i, y2: Y0 + CELL * 3, stroke: '#9fb2c4', 'stroke-width': 1.3, 'stroke-dasharray': '5 4' }));
+      g.appendChild(mk('line', { x1: X0, y1: Y0 + CELL * i, x2: X0 + CELL * 3, y2: Y0 + CELL * i, stroke: '#9fb2c4', 'stroke-width': 1.3, 'stroke-dasharray': '5 4' }));
+    }
+    /* 18 份的分割线（默认隐藏） */
+    g18 = mk('g', { opacity: 0 });
+    for (let i = 0; i < 9; i++) {
+      const x = X0 + CELL * (i % 3), y = Y0 + CELL * Math.floor(i / 3);
+      g18.appendChild(mk('line', { x1: x, y1: y + CELL, x2: x + CELL, y2: y, stroke: '#7cc4d8', 'stroke-width': 1.4 }));
+    }
+    g.appendChild(g18);
+    /* 外框 */
+    g.appendChild(mk('rect', { x: X0, y: Y0, width: CELL * 3, height: CELL * 3, fill: 'none', stroke: '#5b6b7f', 'stroke-width': 2 }));
+    svg.appendChild(g);
+
+    const gp = mk('g');
+    svg.appendChild(gp);
+    /* 拼合高亮层（在色块之上） */
+    gGlow = mk('g', { 'pointer-events': 'none' });
+    svg.appendChild(gGlow);
+
+    pieces = [
+      { type: 'tri', cell: 0, tx: cx(0), ty: cy(0), rot: 0 },
+      { type: 'tri', cell: 4, tx: cx(4), ty: cy(4), rot: 0 },
+      { type: 'sq', cell: 8, tx: cx(8), ty: cy(8), rot: 0 }
+    ];
+    pieces.forEach(p => {
+      const el = mk('path', { d: localPath(p.type) });
+      stylePiece(el);
+      p.el = el;
+      gp.appendChild(el);
+      applyT(p);
+      attach(p);
+    });
+    refresh();
+  }
+
+  function attach(p) {
+    const el = p.el;
+    el.addEventListener('pointerdown', ev => {
+      ev.preventDefault();
+      try { el.setPointerCapture(ev.pointerId); } catch (e) { }
+      el.style.cursor = 'grabbing';
+      el.style.filter = 'drop-shadow(0 8px 12px rgba(120,70,10,.45))';
+      const start = toUser(svg, ev);
+      const t0 = { tx: p.tx, ty: p.ty };
+      const sx = ev.clientX, sy = ev.clientY;
+      let moved = false;
+
+      const mv = e => {
+        if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 5) moved = true;
+        const q = toUser(svg, e);
+        p.tx = clamp(t0.tx + (q.x - start.x), X0 - 10, X0 + CELL * 3 + 10);
+        p.ty = clamp(t0.ty + (q.y - start.y), Y0 - 10, Y0 + CELL * 3 + 10);
+        applyT(p);
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', mv);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        el.style.cursor = 'grab';
+        el.style.filter = 'drop-shadow(0 2px 3px rgba(120,70,10,.28))';
+        if (!moved) {
+          if (p.type === 'tri') {           /* 点一下 = 翻成另一半 */
+            const half = (Math.round(p.rot / 180) % 2 + 2) % 2;
+            const other = 1 - half;
+            const o = occ(p.cell, p);
+            if (o.tris.length && o.tris[0]) {
+              const oh = (Math.round(o.tris[0].rot / 180) % 2 + 2) % 2;
+              moveTo(p, cx(p.cell), cy(p.cell), (1 - oh) * 180, 220);
+            } else {
+              moveTo(p, cx(p.cell), cy(p.cell), other * 180, 220);
+            }
+          }
+        } else {
+          if (p.type === 'tri') dropTri(p); else dropSq(p);
+        }
+      };
+      el.addEventListener('pointermove', mv);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
+  }
+
+  function order(p) {
+    const idx = [...Array(9).keys()];
+    idx.sort((a, b) => Math.hypot(cx(a) - p.tx, cy(a) - p.ty) - Math.hypot(cx(b) - p.tx, cy(b) - p.ty));
+    return idx;
+  }
+
+  function dropTri(p) {
+    let target = null, mate = null;
+    for (const c of order(p)) {
+      const o = occ(c, p);
+      if (o.sq) continue;
+      if (o.tris.length >= 2) continue;
+      target = c; mate = o.tris[0] || null; break;
+    }
+    if (target === null) { moveTo(p, cx(p.cell), cy(p.cell), p.rot, 220); return; }
+    p.cell = target;
+    let rot = p.rot;
+    if (mate) {
+      const mh = (Math.round(mate.rot / 180) % 2 + 2) % 2;
+      rot = (1 - mh) * 180;                  /* 自动翻成互补的一半，正好拼满 */
+    }
+    moveTo(p, cx(target), cy(target), rot, 240);
+  }
+
+  function dropSq(p) {
+    let target = null;
+    for (const c of order(p)) {
+      const o = occ(c, p);
+      if (o.sq) continue;
+      if (o.tris.length) continue;
+      target = c; break;
+    }
+    if (target === null) { moveTo(p, cx(p.cell), cy(p.cell), 0, 220); return; }
+    p.cell = target;
+    moveTo(p, cx(target), cy(target), 0, 240);
+  }
+
+  function refresh() {
+    /* 哪些格子凑成了整格 */
+    gGlow.innerHTML = '';
+    let pair = 0, sqs = 0;
+    for (let c = 0; c < 9; c++) {
+      const o = occ(c, null);
+      if (o.tris.length === 2) {
+        pair++;
+        gGlow.appendChild(mk('rect', {
+          x: X0 + CELL * (c % 3) + 1, y: Y0 + CELL * Math.floor(c / 3) + 1,
+          width: CELL - 2, height: CELL - 2, rx: 4,
+          fill: '#22c55e', 'fill-opacity': .14, stroke: '#16a34a', 'stroke-width': 2.5
+        }));
+      } else if (o.sq) {
+        sqs++;
+      }
+    }
+    /* 18 份时：整格要补上分界线，再标出涂色块的序号 */
+    document.querySelectorAll('#svg2 .lab').forEach(e => e.remove());
+    if (show18) {
+      const toW = (p, x, y) => {          /* 色块自身坐标 → 画布坐标 */
+        const a = p.rot * Math.PI / 180;
+        return [p.tx + x * Math.cos(a) - y * Math.sin(a), p.ty + x * Math.sin(a) + y * Math.cos(a)];
+      };
+      /* 整格是这个"一整块"，补一条线把它分成 18 份里的 2 份 */
+      pieces.forEach(p => {
+        if (p.type !== 'sq') return;
+        const a = toW(p, -HALF, HALF), b = toW(p, HALF, -HALF);
+        svg.appendChild(mk('line', {
+          x1: fx(a[0]), y1: fx(a[1]), x2: fx(b[0]), y2: fx(b[1]),
+          stroke: '#5fb4cc', 'stroke-width': 1.6, 'stroke-linecap': 'round', class: 'lab'
+        }));
+      });
+      let n = 1;
+      pieces.forEach(p => {
+        const half = p.type === 'tri' ? (Math.round(p.rot / 180) % 2 + 2) % 2 : 0;
+        const tips = p.type === 'sq' ? [[12, 12], [-12, -12]] : (half === 0 ? [[12, 12]] : [[-12, -12]]);
+        tips.forEach(([dx, dy]) => {
+          const w = toW(p, dx, dy);
+          const el = mk('text', {
+            x: fx(w[0]), y: fx(w[1] + 5), 'text-anchor': 'middle',
+            'font-size': 15, 'font-weight': 700, fill: '#8a4b12', class: 'lab'
+          });
+          el.textContent = n++;
+          svg.appendChild(el);
+        });
+      });
+    }
+    const live = document.getElementById('f2-live');
+    if (live) {
+      live.innerHTML = pair >= 1
+        ? `✓ 两个半格拼成了 <b>1 整格</b>！再加上原来的 ${sqs} 整格，一共 <b>${pair + sqs} 整格</b> —— 整个图形有 9 格。`
+        : `把两个"半格"拖到<b>同一个</b>方格里，它们会自动合起来，正好拼满 1 整格。`;
+    }
+  }
+
+  function reset() {
+    pieces[0].cell = 0; pieces[0].rot = 0;
+    pieces[1].cell = 4; pieces[1].rot = 0;
+    pieces[2].cell = 8; pieces[2].rot = 0;
+    pieces.forEach(p => moveTo(p, cx(p.cell), cy(p.cell), p.rot, 260));
+    set18(false);
+  }
+
+  function set18(on) {
+    show18 = on;
+    g18.setAttribute('opacity', on ? 1 : 0);
+    const b = document.getElementById('f2-18');
+    if (b) b.classList.toggle('primary', on);
+    refresh();
+  }
+
+  return {
+    init() {
+      build();
+      document.getElementById('f2-reset').onclick = reset;
+      document.getElementById('f2-18').onclick = () => set18(!show18);
+    }
+  };
+})();
+
+/* =========================================================
+   题③  圆 + 内接正方形：8 三角形涂 3；8 弓形涂 3 → 3/8
+   ========================================================= */
+const FIG3 = (function () {
+  const C = { cx: 180, cy: 180, r: 140, N: 8, STEP: 45 };
+  const S = C.r / Math.SQRT2;                 /* 正方形边长的一半 */
+  const HOME_TRI = [1, 3, 6];                 /* 45-90, 135-180, 270-315 */
+  const HOME_SEG = [0, 2, 4];                 /* 0-45, 90-135, 180-225 */
+  let svg, pieces = [], filterKind = 'all';
+
+  /* 正方形边界上、角度为 a 的点（相对圆心） */
+  function sq(a) {
+    const c = Math.cos(a * D2R), s = Math.sin(a * D2R);
+    const m = Math.max(Math.abs(c), Math.abs(s));
+    return [S * c / m, S * s / m];
+  }
+  function triPath(a1, a2) {
+    const [x1, y1] = sq(a1), [x2, y2] = sq(a2);
+    return `M${C.cx},${C.cy} L${fx(C.cx + x1)},${fx(C.cy - y1)} L${fx(C.cx + x2)},${fx(C.cy - y2)} Z`;
+  }
+  function segPath(a1, a2) {
+    const [x1, y1] = sq(a1), [x2, y2] = sq(a2);
+    const [qx, qy] = pt(C.cx, C.cy, C.r, a2);
+    const [px, py] = pt(C.cx, C.cy, C.r, a1);
+    return `M${fx(C.cx + x1)},${fx(C.cy - y1)} L${fx(C.cx + x2)},${fx(C.cy - y2)} ` +
+           `L${fx(qx)},${fx(qy)} A${C.r},${C.r} 0 0 1 ${fx(px)},${fx(py)} Z`;
+  }
+  const pathOf = (kind, slot) => kind === 'tri'
+    ? triPath(slot * 45, slot * 45 + 45)
+    : segPath(slot * 45, slot * 45 + 45);
+
+  function applyT(p) {
+    let s = `rotate(${fx(p.rot)} ${C.cx} ${C.cy})`;
+    if (p.mirror) s += ` translate(${C.cx} ${C.cy}) scale(-1 1) translate(${-C.cx} ${-C.cy})`;
+    p.el.setAttribute('transform', s);
+  }
+
+  /* 当前色块的"视觉中心"数学角度（用来找最近的空位） */
+  function visualAngle(p) {
+    const a = p.slotCenter * D2R;
+    const rr = p.kind === 'tri' ? 62 : 118;
+    let x = C.cx + rr * Math.cos(a), y = C.cy - rr * Math.sin(a);
+    if (p.mirror) x = 2 * C.cx - x;
+    const t = p.rot * D2R;
+    const dx = x - C.cx, dy = y - C.cy;
+    const X = C.cx + dx * Math.cos(t) - dy * Math.sin(t);
+    const Y = C.cy + dx * Math.sin(t) + dy * Math.cos(t);
+    return (Math.atan2(C.cy - Y, X - C.cx) / D2R + 360) % 360;
+  }
+
+  function build() {
+    svg = document.getElementById('svg3');
+    svg.innerHTML = '';
+
+    const g = mk('g');
+    g.appendChild(mk('circle', { cx: C.cx, cy: C.cy, r: C.r, fill: '#ffffff' }));
+
+    /* 8 条直径（4 条线） */
+    [0, 45, 90, 135].forEach(a => {
+      const [x1, y1] = pt(C.cx, C.cy, C.r, a), [x2, y2] = pt(C.cx, C.cy, C.r, a + 180);
+      g.appendChild(mk('line', { x1: fx(x1), y1: fx(y1), x2: fx(x2), y2: fx(y2), stroke: (a % 90 === 0 ? '#a7b8c8' : '#c8d5e1'), 'stroke-width': 1.2, 'stroke-dasharray': '5 5' }));
+    });
+    /* 内接正方形 */
+    g.appendChild(mk('rect', { x: C.cx - S, y: C.cy - S, width: S * 2, height: S * 2, fill: 'none', stroke: '#a7b8c8', 'stroke-width': 1.4, 'stroke-dasharray': '5 5' }));
+    /* 外圆 */
+    g.appendChild(mk('circle', { cx: C.cx, cy: C.cy, r: C.r, fill: 'none', stroke: '#5b6b7f', 'stroke-width': 2 }));
+    svg.appendChild(g);
+
+    /* 空白三角形 / 弓形的轮廓（帮助数清 8 个位置） */
+    const gg = mk('g');
+    for (let i = 0; i < 8; i++) {
+      gg.appendChild(mk('path', { d: triPath(i * 45, i * 45 + 45), fill: 'none', stroke: 'none' }));
+    }
+    svg.appendChild(gg);
+
+    const gp = mk('g');
+    svg.appendChild(gp);
+    pieces = [];
+
+    const make = (kind, slot) => {
+      const p = { kind, home: slot, slotCenter: slot * 45 + 22.5, rot: 0, mirror: false, locked: false };
+      const el = mk('path', { d: pathOf(kind, slot) });
+      stylePiece(el);
+      p.el = el;
+      gp.appendChild(el);
+      pieces.push(p);
+      attach(p);
+    };
+    HOME_TRI.forEach(s => make('tri', s));
+    HOME_SEG.forEach(s => make('seg', s));
+    applyFilter();
+  }
+
+  function attach(p) {
+    const el = p.el;
+    el.addEventListener('pointerdown', ev => {
+      if (p.locked) return;
+      ev.preventDefault();
+      try { el.setPointerCapture(ev.pointerId); } catch (e) { }
+      el.style.cursor = 'grabbing';
+      el.style.filter = 'drop-shadow(0 7px 12px rgba(120,70,10,.45))';
+      const a0 = angAt(svg, ev, C.cx, C.cy), r0 = p.rot;
+      const sx = ev.clientX, sy = ev.clientY;
+      let moved = false;
+
+      const mv = e => {
+        if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 5) moved = true;
+        let d = angAt(svg, e, C.cx, C.cy) - a0;
+        if (d > 180) d -= 360; if (d < -180) d += 360;
+        p.rot = r0 - d;
+        applyT(p);
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', mv);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        el.style.cursor = 'grab';
+        el.style.filter = 'drop-shadow(0 2px 3px rgba(120,70,10,.28))';
+        settle(p, moved ? 0 : 45);
+      };
+      el.addEventListener('pointermove', mv);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
+  }
+
+  /* 找到最近的空格，再决定用"转"还是"翻过来 + 转" */
+  function settle(p, extra) {
+    const a = (visualAngle(p) + extra + 360) % 360;
+    const used = pieces.filter(o => o !== p && o.kind === p.kind).map(o => roundSlot(o));
+    const cands = [0, 1, 2, 3, 4, 5, 6, 7].filter(s => used.indexOf(s) < 0);
+    let best = null, bd = 1e9;
+    cands.forEach(s => {
+      const d = Math.abs(angDiff(s * 45 + 22.5, a));
+      if (d < bd) { bd = d; best = s; }
+    });
+    if (best === null) best = roundSlot(p);
+
+    const dm = ((best - p.home) % 8 + 8) % 8;
+    let rot, mirror;
+    if (dm % 2 === 0) { rot = -dm * 45; mirror = false; }
+    else {
+      let k = ((best + p.home - 3) % 8 + 8) % 8;
+      if (k > 4) k -= 8;
+      rot = -k * 45; mirror = true;
+    }
+    const from = p.rot;
+    p.mirror = mirror;
+    if (!mirror && Math.abs(rot - from) > 1) {
+      tween(from, rot, 220, v => { p.rot = v; applyT(p); }, status);
+    } else {
+      p.rot = rot; applyT(p); status();
+    }
+  }
+  /* 当前所在的格（就近取整） */
+  function roundSlot(p) {
+    const a = visualAngle(p);
+    let best = 0, bd = 999;
+    for (let s = 0; s < 8; s++) {
+      const d = Math.abs(angDiff(s * 45 + 22.5, a));
+      if (d < bd) { bd = d; best = s; }
+    }
+    return best;
+  }
+
+  function status() {
+    const t = pieces.filter(p => p.kind === 'tri').map(roundSlot).sort((a, b) => a - b);
+    const s = pieces.filter(p => p.kind === 'seg').map(roundSlot).sort((a, b) => a - b);
+    const all3 = arr => arr.length === 3 && arr[2] - arr[0] === 2;
+    const some2 = arr => arr.some((v, i) => i > 0 && v - arr[i - 1] === 1);
+    const tag = arr => all3(arr) ? '（✓ 3 块连成一片，占 8 份里的 3 份）' : (some2(arr) ? '（2 块连起来了）' : '');
+    const el = document.getElementById('f3-live');
+    if (!el) return;
+    if (all3(t) && all3(s)) {
+      el.innerHTML = '✓ 两类都连成 3 块了：8 份里的 3 份 —— 涂色部分是整个图形的 <b>3/8</b>。';
+    } else {
+      el.innerHTML =
+        `正方形里 <b>8</b> 个三角形，涂色 <b>3</b> 个${tag(t)}　·　` +
+        `正方形外 <b>8</b> 个弓形，涂色 <b>3</b> 个${tag(s)}`;
+    }
+  }
+
+  function applyFilter() {
+    pieces.forEach(p => {
+      const on = filterKind === 'all' || filterKind === p.kind;
+      dim(p.el, on);
+      p.locked = !on;
+    });
+  }
+
+  function reset() {
+    pieces.forEach(p => {
+      p.rot = 0; p.mirror = false;
+      p.el.setAttribute('transform', '');
+    });
+    filterKind = 'all';
+    document.querySelectorAll('#f3-filter button').forEach(b => b.classList.toggle('on', b.dataset.k === 'all'));
+    applyFilter();
+    status();
+  }
+
+  function shuffle() {
+    ['tri', 'seg'].forEach(kind => {
+      const ps = pieces.filter(p => p.kind === kind);
+      const slots = [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - .5).slice(0, 3);
+      ps.forEach((p, i) => {
+        const tgt = slots[i];
+        const dm = ((tgt - p.home) % 8 + 8) % 8;
+        let rot, mirror;
+        if (dm % 2 === 0) { rot = -dm * 45; mirror = false; }
+        else { let k = ((tgt + p.home - 3) % 8 + 8) % 8; if (k > 4) k -= 8; rot = -k * 45; mirror = true; }
+        p.mirror = mirror;
+        tween(p.rot, rot, 340, v => { p.rot = v; applyT(p); });
+      });
+    });
+    setTimeout(status, 380);
+  }
+
+  return {
+    init() {
+      build();
+      status();
+      document.getElementById('f3-reset').onclick = reset;
+      document.getElementById('f3-shuffle').onclick = shuffle;
+      document.querySelectorAll('#f3-filter button').forEach(b => {
+        b.onclick = () => {
+          filterKind = b.dataset.k;
+          document.querySelectorAll('#f3-filter button').forEach(x => x.classList.toggle('on', x === b));
+          applyFilter();
+        };
+      });
+    }
+  };
+})();
+
+/* =========================================================
+   题目切换 / 判题
+   ========================================================= */
+const ANS = { 1: { n: 1, d: 3 }, 2: { n: 2, d: 9 }, 3: { n: 3, d: 8 } };
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === t.dataset.p));
+  };
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '1' || e.key === '2' || e.key === '3') {
+    const t = document.querySelector(`.tab[data-p="p${e.key}"]`);
+    if (t && document.activeElement.tagName !== 'INPUT') t.click();
+  }
+});
+
+document.querySelectorAll('[data-check]').forEach(b => {
+  b.onclick = () => {
+    const id = b.dataset.check;
+    const n = parseInt(document.getElementById('n' + id).value, 10);
+    const d = parseInt(document.getElementById('d' + id).value, 10);
+    const box = document.getElementById('fb' + id);
+    if (!n || !d || n <= 0 || d <= 0) {
+      box.className = 'fb warn';
+      box.innerHTML = '分子、分母都要填上哦（比如 1 和 3）。';
+      return;
+    }
+    const a = ANS[id];
+    if (n * a.d === d * a.n) {
+      box.className = 'fb ok';
+      box.innerHTML = (n === a.n && d === a.d)
+        ? `✓ 正确！涂色部分是整个图形的 <b>${a.n}/${a.d}</b>。`
+        : `✓ 得数是对的（${n}/${d} = ${a.n}/${a.d}），不过课本上一般写成最简的 <b>${a.n}/${a.d}</b>。`;
+    } else {
+      box.className = 'fb bad';
+      box.innerHTML = '再想一想：先看看涂色的块能拼成几份、整个图形一共分成几份。';
+    }
+  };
+});
+
+document.querySelectorAll('[data-reveal]').forEach(b => {
+  b.onclick = () => {
+    const id = b.dataset.reveal, a = ANS[id];
+    document.getElementById('n' + id).value = a.n;
+    document.getElementById('d' + id).value = a.d;
+    const box = document.getElementById('fb' + id);
+    box.className = 'fb ok';
+    box.innerHTML = `答案是 <b>${a.n}/${a.d}</b>。`;
+  };
+});
+
+/* 启动 */
+FIG1.init();
+FIG2.init();
+FIG3.init();
+</script>
+</body>
+</html>
